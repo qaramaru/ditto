@@ -9,7 +9,11 @@ from typing import List, Optional, Tuple, Union
 import torch.utils.checkpoint
 from huggingface_hub import snapshot_download
 from transformers.modeling_outputs import BaseModelOutputWithPast
-from transformers import Phi3Config, Phi3Model
+try:
+    from transformers import Phi3Config, Phi3Model
+except ImportError:
+    Phi3Config = None
+    Phi3Model = None
 from transformers.cache_utils import Cache, DynamicCache
 from transformers.utils import logging
 

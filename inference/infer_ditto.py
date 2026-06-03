@@ -9,13 +9,15 @@ def main(args):
 
     device = f"cuda:{args.device_id}"
 
+    # Drive上のローカルモデルを使用（ダウンロード回避）
+    # model_id はモデル型検出のために保持、local_model_path でローカルを参照
     pipe = WanVideoPipeline.from_pretrained(
         torch_dtype=torch.bfloat16,
         device=device,
         model_configs=[
-            ModelConfig(model_id="Wan-AI/Wan2.1-VACE-14B", origin_file_pattern="diffusion_pytorch_model*.safetensors", offload_device="cpu"),
-            ModelConfig(model_id="Wan-AI/Wan2.1-VACE-14B", origin_file_pattern="models_t5_umt5-xxl-enc-bf16.pth", offload_device="cpu"),
-            ModelConfig(model_id="Wan-AI/Wan2.1-VACE-14B", origin_file_pattern="Wan2.1_VAE.pth", offload_device="cpu"),
+            ModelConfig(model_id="Wan-AI/Wan2.1-VACE-14B", origin_file_pattern="diffusion_pytorch_model*.safetensors", local_model_path=args.model_path, skip_download=True, offload_device="cpu"),
+            ModelConfig(model_id="Wan-AI/Wan2.1-VACE-14B", origin_file_pattern="models_t5_umt5-xxl-enc-bf16.pth",        local_model_path=args.model_path, skip_download=True, offload_device="cpu"),
+            ModelConfig(model_id="Wan-AI/Wan2.1-VACE-14B", origin_file_pattern="Wan2.1_VAE.pth",                          local_model_path=args.model_path, skip_download=True, offload_device="cpu"),
         ],
     )
     if args.lora_path:
@@ -64,6 +66,7 @@ if __name__ == "__main__":
 
     parser.add_argument("--input_video", type=str, required=True, help="Path to the input video file.")
     parser.add_argument("--output_video", type=str, required=True, help="Path to save the output video file.")
+    parser.add_argument("--model_path", type=str, default="/content/Ditto/models/Wan-AI", help="Path to local model directory.")
     parser.add_argument("--lora_path", type=str, default=None, help="Optional path to a LoRA model file (.safetensors).")
     parser.add_argument("--device_id", type=int, default=0, help="The ID of the CUDA device to use (e.g., 0, 1, 2).")
     parser.add_argument("--prompt", type=str, required=True, help="The positive prompt describing the target style.")
